@@ -54,7 +54,7 @@ def main():
     print(f"\nРезультаты обучения:\nMAPE: {mape}\nR2: {r2}")
 
     # сохранение модели
-    joblib.dump(regressor, 'regressor.joblib')
+    joblib.dump(regressor, 'model/regressor.joblib')
     joblib.dump(brand_encoder, 'model/encoders/brand_encoder.joblib')
     joblib.dump(model_encoder, 'model/encoders/model_encoder.joblib')
     joblib.dump(city_encoder, 'model/encoders/city_encoder.joblib')
