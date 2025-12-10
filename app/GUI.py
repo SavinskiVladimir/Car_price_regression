@@ -2,14 +2,12 @@ import app.names
 import tkinter as tk
 from tkinter import scrolledtext
 from tkinter import ttk
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-import requests
 from model.make_predict import get_predicted_price
+from datetime import datetime
 
 # создание основного окна
 window = tk.Tk()
-window.configure(bg="#1B0909")
+window.configure(bg="#090909")
 window.title("Определитель стоимости автомобиля")
 
 # создание текстового поля для вывода
@@ -37,8 +35,9 @@ def get_price():
     number_entry.destroy()
 def parse_year(event):
     global ca
+    current_year = int(datetime.now().year)
     try:
-        ca = 2024 - int(number_entry.get())
+        ca = current_year - int(number_entry.get())
     except ValueError:
         output_text.configure(state='normal')
         output_text.insert(tk.END, "Некорректный ввод, введите год производства снова\n")
@@ -57,7 +56,7 @@ def parse_year(event):
         else:
             output_text.configure(state='normal')
             output_text.insert(tk.END, "Введённый год производства: ")
-            output_text.insert(tk.END, str(2024 - ca) + "\n", "cyan")
+            output_text.insert(tk.END, str(current_year - ca) + "\n", "cyan")
             output_text.see(tk.END)
             output_text.configure(state='disabled')
             get_price()
@@ -159,8 +158,9 @@ def parse_engine_capacity_error(event):
             number_entry.bind('<Return>', parse_horse_power)
 def parse_engine_capacity(event):
     global cec
-    cec = float(number_entry.get())
-    if cec < 0 or cec > 8:
+    try:
+        cec = float(number_entry.get())
+    except ValueError:
         output_text.configure(state='normal')
         output_text.insert(tk.END, "Некорректный ввод, введите объём двигателя снова\n")
         output_text.see(tk.END)
@@ -168,17 +168,25 @@ def parse_engine_capacity(event):
         number_entry.delete(0, tk.END)
         number_entry.bind('<Return>', parse_engine_capacity_error)
     else:
-        number_entry.delete(0, tk.END)
-        output_text.configure(state='normal')
-        output_text.insert(tk.END, "Введённый объём двигаетля: ")
-        output_text.insert(tk.END, str(cec) + " л\n", "cyan")
-        output_text.see(tk.END)
-        output_text.configure(state='disabled')
-        output_text.configure(state='normal')
-        output_text.insert(tk.END, "Введите количество лошадиных сил. ")
-        output_text.see(tk.END)
-        output_text.configure(state='disabled')
-        number_entry.bind('<Return>', parse_horse_power)
+        if cec < 0 or cec > 8:
+            output_text.configure(state='normal')
+            output_text.insert(tk.END, "Некорректный ввод, введите объём двигателя снова\n")
+            output_text.see(tk.END)
+            output_text.configure(state='disabled')
+            number_entry.delete(0, tk.END)
+            number_entry.bind('<Return>', parse_engine_capacity_error)
+        else:
+            number_entry.delete(0, tk.END)
+            output_text.configure(state='normal')
+            output_text.insert(tk.END, "Введённый объём двигаетля: ")
+            output_text.insert(tk.END, str(cec) + " л\n", "cyan")
+            output_text.see(tk.END)
+            output_text.configure(state='disabled')
+            output_text.configure(state='normal')
+            output_text.insert(tk.END, "Введите количество лошадиных сил. ")
+            output_text.see(tk.END)
+            output_text.configure(state='disabled')
+            number_entry.bind('<Return>', parse_horse_power)
 
 def parse_milage_error(event):
     global cmi
@@ -264,7 +272,7 @@ def parse_drive(event):
     output_text.insert(tk.END, "Введите пробег. ")
     output_text.see(tk.END)
     output_text.configure(state='disabled')
-    number_entry = tk.Entry(window, bg="#1B0909", fg="white")
+    number_entry = tk.Entry(window, bg="#FFFFFF", fg="black")
     number_entry.pack(pady=5)
     number_entry.bind('<Return>', parse_milage)
 
@@ -359,25 +367,6 @@ def parse_model(event):
     combobox_cities.pack(pady=5)
     combobox_cities.bind("<<ComboboxSelected>>", parse_city)
 
-def match_image(query):
-    driver = webdriver.Chrome()
-    driver.get("https://www.google.com/imghp")
-
-    search_box = driver.find_element(By.NAME, "q")
-    search_box.send_keys(query)
-    search_box.send_keys(Keys.RETURN)
-
-    driver.implicitly_wait(5)
-    first_image = driver.find_element(By.XPATH, '//*[@id="islrg"]/div[1]/div[1]/a[1]/div[1]/img')
-
-    image_url = first_image.get_attribute('src')
-
-    driver.quit()
-    return image_url
-
-def show_image(image_url):
-    response = requests.get(image_url)
-
 def parse_brand(event):
     global cb
     cb = combobox_brands.get()
@@ -406,8 +395,19 @@ def parse_brand(event):
 def parse_command(event):
     command = combobox.get() # получение команды из выпадающего меню
     if command == "help":
+        help_text = ("\nДля оценки стоимости автомобиля используются следующие параметры:\n"
+                     "1) Производитель: предлагается выбрать один вариант из предложенного списка, например, Volkswagen\n"
+                     "2) Модель: предлагается выбрать один вариант из предложенного списка, например, Polo\n"
+                     "3) Город продажи: предлагается выбрать один вариант из предложенного списка, например, Москва\n"
+                     "4) Вид топлива: предлагается выбрать один вариант из предложенного списка, например, бензин\n"
+                     "5) Вид трансмиссии: предлагается выбрать один вариант из предложенного списка, например, автоматическая\n"
+                     "6) Вид привода: предлагается выбрать один вариант из предложенного списка, например, передний\n"
+                     "7) Пробег: необходимо ввести целое число километров, например, 75000\n"
+                     "8) Рабочий объём двигателя: необходимо ввести дробное число литров, разделяя разряды точкой, например, 1.5\n"
+                     "9) Мощность двигателя: необходимо ввести целое число лошадиных сил, например, 110\n"
+                     "10) Год производства автомобиля: необоходимо ввести целое число, например, 2018\n\n")
         output_text.configure(state='normal')
-        output_text.insert(tk.END, "Для оценки стоимости автомобиля используются следующие параметры:\n1) Производитель: предлагается выбрать один вариант из предложенного списка, например, Volkswagen\n2) Модель: предлагается выбрать один вариант из предложенного списка, например, Polo\n3) Город продажи: предлагается выбрать один вариант из предложенного списка, например, Москва\n4) Вид топлива: предлагается выбрать один вариант из предложенного списка, например, бензин\n5) Вид трансмиссии: предлагается выбрать один вариант из предложенного списка, например, автоматическая\n6) Вид привода: предлагается выбрать один вариант из предложенного списка, например, передний\n7) Пробег: необходимо ввести целое число километров, например, 75000\n8) Рабочий объём двигателя: необходимо ввести дробное число литров, разделяя разряды точкой, например, 1.5\n9) Мощность двигателя: необходимо ввести целое число лошадиных сил, например, 110\n10) Год производства автомобиля: необоходимо ввести целое число, например, 2018\n\n")
+        output_text.insert(tk.END, help_text)
         output_text.see(tk.END)
         output_text.configure(state='disabled')
         output_text.pack(pady=5)

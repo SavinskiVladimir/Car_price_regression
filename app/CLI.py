@@ -168,10 +168,7 @@ def main():
                                       'car_engine_capacity': cec, 'car_engine_hp': chp, 'car_age': ca}
 
                         # проверка введённых данных
-                        print('Ваши данные:')
-                        for i in order_dict.values():
-                              print(i, sep=', ', end=' ')
-                        print()
+                        print("Проверьте введённые данные")
                         print('Данные коректны: да/нет?')
                         key = input()
                         if (key == 'да'):
